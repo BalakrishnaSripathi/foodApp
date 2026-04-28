@@ -8,8 +8,8 @@ export const getAllItems = async () => {
 
 // ✅ GET ITEM BY ID
 export const getItemById = async (id) => {
-  const response = await api.get(`api/menu/${id}`);
-  return response.data;
+  const response = await api.get(`api/menu/category?category=${id}`);
+  return response.data; 
 };
 
 // ✅ ADD ITEM (Admin)

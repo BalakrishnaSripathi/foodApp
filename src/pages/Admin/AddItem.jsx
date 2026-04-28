@@ -92,8 +92,16 @@ export default function AddItem() {
             >
               <option value="">Select Category</option>
               <option value="STARTER">Starter</option>
-              <option value="MAIN">Main Course</option>
+              <option value="MAIN_COURSE">Main Course</option>
               <option value="DESSERT">Dessert</option>
+              <option value="BEVERAGE">Beverage</option>
+              <option value="ICE_CREAM">Ice_Cream</option>
+              <option value="SOUP">Soup</option>
+              <option value="SALAD">Salad</option>
+              <option value="BREAD">Bread</option>
+              <option value="RICE">Rice</option>
+              <option value="COMBO">Combo</option>
+
             </select>
             {errors.category && (
               <p className="text-red-500 text-sm">Category is required</p>
