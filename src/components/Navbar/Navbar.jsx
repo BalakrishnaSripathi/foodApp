@@ -1,168 +1,207 @@
 import React, { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
+import { MapPin, Phone, Search, ShoppingCart } from "lucide-react";
 
 import Logo2 from "../../assets/images/logo2.png";
 import { useAuth } from "../../hooks/useAuth";
+import LocationDisplay from "./LocationDisplay";
 
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  // ✅ Logout with toast
+  const [showDrawer, setShowDrawer] = useState(false);
   const handleLogout = () => {
-    logout();
-    toast.success("Logged out successfully 👋");
-    navigate("/signin");
-  };
-
-  // ✅ Admin click toast
-  const handleAdminClick = () => {
- 
-    navigate("/admin/dashboard");
-  };
-
-  const activeClass =
-    "bg-gray-200 text-black px-4 py-1 rounded-full";
-  const normalClass =
-    "hover:text-gray-500";
-
-  const links = [
-    { path: "/", label: "Home" },
-    { path: "/about", label: "About" },
-    { path: "/menu", label: "Menu" },
-    { path: "/pages", label: "Pages" },
-    { path: "/contact", label: "Contact" },
-  ];
+  logout();                 // clear auth (context / token)
+  setShowDrawer(false);     // close drawer
+  navigate("/signin");      // redirect
+};
 
   return (
-    <header className="w-full shadow-sm sticky top-0 z-50 bg-white">
+    <header className="w-full bg-white shadow-sm sticky top-0 z-50">
 
-      {/* Top Bar */}
-      <div className="px-5 sm:px-6 md:px-10 py-4 flex justify-between items-center">
+      {/* NAVBAR */}
+      <div className="flex justify-between items-center px-6 md:px-12 py-3">
 
-        {/* Logo */}
-        <div className="flex items-center gap-2">
-          <img className="w-10 h-10 sm:w-12 sm:h-12" src={Logo2} alt="logo" />
-          <h1 className="text-lg sm:text-xl md:text-2xl font-semibold italic">
-            Restro
-          </h1>
+        {/* LEFT */}
+        <div className="flex items-center gap-6">
+
+          {/* Logo */}
+          <div
+            className="flex items-center gap-2 cursor-pointer"
+            onClick={() => navigate("/")}
+          >
+            <img src={Logo2} className="w-15 h-15" alt="logo" />
+            <span className="text-3xl font-bold text-red-700">
+              Restro
+            </span>
+          </div>
+
+          {/* Location */}
+         <LocationDisplay />
         </div>
 
-        {/* Desktop Menu */}
-        <nav className="hidden md:flex items-center gap-6">
-          {links.map((link, i) => (
-            <NavLink
-              key={i}
-              to={link.path}
-              className={({ isActive }) =>
-                isActive ? activeClass : normalClass
-              }
-            >
-              {link.label}
-            </NavLink>
-          ))}
+        {/* RIGHT */}
+        <div className="hidden md:flex items-center gap-6">
 
-          {/* 🔥 STYLED ADMIN BUTTON */}
-          {user?.role === "ADMIN" && (
-            <button
-              onClick={handleAdminClick}
-              className="px-4 py-1 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-md hover:scale-105 transition"
-            >
-              🚀 Admin
-            </button>
-          )}
-        </nav>
+          {/* Call */}
+          <div className="flex items-center gap-2 text-sm">
+            <Phone size={18} />
+            <span>
+              Call us at <br />
+              <b>0399579856
+              </b>
+            </span>
+          </div>
 
-        {/* Right Side */}
-        <div className="hidden md:flex items-center gap-3">
+          {/* Search */}
+          <div
+            className="flex flex-col items-center cursor-pointer"
+            onClick={() => navigate("/search")}
+          >
+            <Search size={20} />
+            <span className="text-xs">Search</span>
+          </div>
 
-          {!user ? (
+          {/* Cart */}
+          <div
+            className="relative flex flex-col items-center cursor-pointer"
+            onClick={() => navigate("/cart")}
+          >
+            <ShoppingCart size={20} />
+            <span className="text-xs">Cart</span>
+            <span className="absolute -top-1 -right-2 bg-green-500 text-white text-xs px-1 rounded-full">
+              1
+            </span>
+          </div>
+
+          {/* SIGN IN (if NOT logged in) */}
+          {!user && (
             <button
               onClick={() => navigate("/signin")}
-              className="border border-gray-400 px-5 py-2 rounded-full hover:bg-black hover:text-white transition"
+              className="flex items-center gap-2"
             >
-              Sign In
+              <div className="w-8 h-8 bg-gray-300 rounded-full" />
+              <span className="text-sm font-medium">Sign In</span>
             </button>
-          ) : (
-            <>
-              {/* Avatar */}
-              <div className="w-8 h-8 bg-blue-500 text-white flex items-center justify-center rounded-full">
-                {user?.sub?.charAt(0).toUpperCase()}
-              </div>
-
-              {/* Logout */}
-              <button
-                onClick={handleLogout}
-                className="border px-4 py-1 rounded-full hover:bg-red-500 hover:text-white transition"
-              >
-                Logout
-              </button>
-            </>
           )}
+
+          {/* AVATAR (if logged in) */}
+          {user && (
+            <div
+              onClick={() => setShowDrawer(true)}
+              className="w-9 h-9 bg-purple-500 text-white flex items-center justify-center rounded-full text-lg font-semibold cursor-pointer"
+            >
+              {user?.sub?.charAt(0).toUpperCase()}
+            </div>
+          )}
+
+          {/* ☰ MENU */}
+          <div
+            onClick={() => setShowDrawer(true)}
+            className="cursor-pointer text-2xl"
+          >
+            ☰
+          </div>
+
         </div>
 
-        {/* Mobile Button */}
+        {/* MOBILE MENU */}
         <button
           className="md:hidden text-2xl"
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={() => setShowDrawer(true)}
         >
-          {isOpen ? "✕" : "☰"}
+          ☰
         </button>
       </div>
 
-      {/* Mobile Menu */}
-      {isOpen && (
-        <div className="md:hidden bg-white px-6 pb-5 flex flex-col gap-4 shadow-md">
+      {/* DRAWER */}
+      {showDrawer && (
+        <div className="fixed inset-0 z-50 flex">
 
-          {links.map((link, i) => (
-            <NavLink
-              key={i}
-              to={link.path}
-              onClick={() => setIsOpen(false)}
-              className={({ isActive }) =>
-                isActive ? "font-semibold text-black" : "hover:text-gray-500"
-              }
-            >
-              {link.label}
-            </NavLink>
-          ))}
+          {/* Overlay */}
+          <div
+            className="flex-1 bg-black/40"
+            onClick={() => setShowDrawer(false)}
+          />
 
-          {/* ADMIN MOBILE */}
-          {user?.role === "ADMIN" && (
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                handleAdminClick();
-              }}
-              className="border px-4 py-2 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white"
-            >
-              🚀 Admin Dashboard
-            </button>
-          )}
+          {/* Drawer Panel */}
+          <div className="w-[320px] bg-white h-full p-6 flex flex-col gap-5 animate-slideIn">
 
-          {!user ? (
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                navigate("/signin");
-              }}
-              className="mt-2 border px-5 py-2 rounded-full hover:bg-black hover:text-white"
-            >
-              Sign In
-            </button>
-          ) : (
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                handleLogout();
-              }}
-              className="mt-2 border px-5 py-2 rounded-full hover:bg-red-500 hover:text-white"
-            >
-              Logout
-            </button>
-          )}
+            {/* Close */}
+            <div className="flex justify-end">
+              <button onClick={() => setShowDrawer(false)}>✕</button>
+            </div>
+
+            {/* USER INFO */}
+            {user && (
+              <div className="flex items-center gap-3">
+                {/* <div className="w-10 h-10 bg-purple-500 text-white flex items-center justify-center rounded-full">
+                  {user?.sub?.charAt(0).toUpperCase()}
+                </div> */}
+                <span className="font-semibold">{user.sub}</span>
+              </div>
+            )}
+
+            {/* NAV LINKS */}
+            <div className="flex flex-col gap-4 text-lg">
+
+              <button onClick={() => navigate("/")}>Home</button>
+              <button onClick={() => navigate("/about")}>About</button>
+              <button onClick={() => navigate("/menu")}>Menu</button>
+              <button onClick={() => navigate("/pages")}>Pages</button>
+              <button onClick={() => navigate("/contact")}>Contact</button>
+               {!user ? (
+              <button
+                onClick={() => {
+                  navigate("/signin");
+                  setShowDrawer(false);
+                }}
+                className="border py-2 rounded"
+              >
+                Sign In
+              </button>
+            ) : (
+              <button
+                onClick={() => {
+                  logout();
+                  setShowDrawer(false);
+                  navigate("/signin");
+                }}
+                className=" border py-2 rounded text-red-500"
+              >
+                Logout
+              </button>
+            )}
+              
+              {/* <hr />
+
+              <button>Help & Support</button>
+              <button>FAQs</button>
+              <button>About EatSure</button>
+              <button>Terms & Conditions</button>
+              <button>Privacy Policy</button>
+              <button>Party Orders</button> */}
+
+              {/* <button className="flex items-center gap-2">
+                Oven Story Franchise Enquiry
+                <span className="text-xs bg-blue-600 text-white px-2 rounded">
+                  NEW
+                </span>
+              </button> */}
+            </div>
+
+            {/* CALL */}
+            <div className="mt-auto border-t pt-4">
+              <p className="text-sm text-gray-600">
+                We are here to help you.
+              </p>
+              <p className="font-bold text-lg">
+                📞 Call us at 0939568564
+              </p>
+            </div>
+
+          </div>
         </div>
       )}
     </header>

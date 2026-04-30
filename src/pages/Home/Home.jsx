@@ -5,12 +5,14 @@ import Offers from "./sections/Offers";
 import Testimonials from "./sections/Testimonials";
 import CTA from "./sections/CTA";
 import Navbar from "../../components/Navbar/Navbar";
+import FoodSlider from "./sections/FoodSlider";
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <Categories />
+      <FoodSlider/>
+      {/* <Categories /> */}
       <PopularFoods />
       <Offers />
       <Testimonials />
