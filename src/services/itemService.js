@@ -6,10 +6,10 @@ export const getAllItems = async () => {
   return response.data;
 };
 
-// ✅ GET ITEM BY ID
+// ✅ GET ITEM BY CATEGORY
 export const getItemById = async (id) => {
-  const response = await api.get(`api/menu/category?category=${id}`);
-  return response.data; 
+  const response = await api.get(`/api/menu/category?category=${id}`);
+  return response.data;
 };
 
 // ✅ ADD ITEM (Admin)
@@ -27,5 +27,15 @@ export const updateItem = async (id, data) => {
 // ✅ DELETE ITEM
 export const deleteItem = async (id) => {
   const response = await api.delete(`/api/menu/${id}`);
+  return response.data;
+};
+
+//
+// ⭐ NEW API: GET RESTAURANTS BY MENU ID
+//
+export const getRestaurantsByMenuId = async (menuId) => {
+  const response = await api.get(
+    `/api/restaurants/by-menu/${menuId}`
+  );
   return response.data;
 };

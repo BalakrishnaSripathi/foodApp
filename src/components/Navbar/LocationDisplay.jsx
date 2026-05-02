@@ -3,8 +3,8 @@ import { MapPin } from "lucide-react";
 
 export default function LocationDisplay() {
   // 🔥 Dummy data (you can later replace with API / state)
-  const city = "Hyderabad";
-  const area = "Abids";
+  const city = "Nalgonda";
+  const area = "IT Tower";
 
   return (
     <div className="hidden md:flex flex-col text-sm cursor-pointer">

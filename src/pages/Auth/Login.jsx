@@ -3,15 +3,15 @@ import { Soup } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "react-toastify"; // ✅ ADD
+import { toast } from "react-toastify";
 
 import { loginAPI } from "../../services/authService";
 import { getRoleFromToken } from "../../utils/token";
 import { useAuth } from "../../hooks/useAuth";
 
-// ✅ Zod Schema
+// Schema allows email OR mobile
 const loginSchema = z.object({
-  email: z.string().email("Invalid email"),
+  identifier: z.string().min(3, "Enter email or mobile number"),
   password: z.string().min(6, "Password is required"),
 });
 
@@ -29,17 +29,22 @@ export default function Login() {
 
   const onSubmit = async (data) => {
     try {
-      const res = await loginAPI(data);
+      const input = data.identifier.trim();
 
-      // ✅ update global auth state
+      // 🔥 ALWAYS send as email field
+      const payload = {
+        email: input, // <-- even mobile goes here
+        password: data.password,
+      };
+
+      const res = await loginAPI(payload);
+
       login(res.token);
 
-      // ✅ SUCCESS TOAST
       toast.success("Login successful 🎉");
 
       const role = getRoleFromToken();
 
-      // ✅ redirect
       if (role === "ADMIN") {
         toast.info("Welcome Admin 🚀");
         navigate("/admin/dashboard");
@@ -48,49 +53,50 @@ export default function Login() {
       }
 
     } catch (err) {
-      // ❌ ERROR TOAST
-      toast.error("Invalid email or password ❌");
+      toast.error("Invalid credentials ❌");
     }
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-white to-amber-50 p-4">
-      
+
       <div className="w-full max-w-md">
-        
+
         <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
 
           {/* Header */}
           <div className="bg-gradient-to-r from-orange-500 to-amber-500 text-white text-center p-8">
-            
+
             <div className="w-16 h-16 mx-auto bg-white/20 rounded-full flex items-center justify-center mb-4">
               <Soup size={28} />
             </div>
 
             <h2 className="text-3xl font-bold">Welcome Back</h2>
             <p className="text-orange-100 mt-1">
-              Sign in to continue your journey
+              Sign in with email or mobile
             </p>
           </div>
 
           {/* Form */}
           <div className="p-8">
-            
+
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
 
-              {/* Email */}
+              {/* Email or Mobile */}
               <div>
                 <label className="text-sm text-gray-700 mb-2 block">
-                  Email Address
+                  Email or Mobile Number
                 </label>
+
                 <input
-                  {...register("email")}
+                  {...register("identifier")}
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-400"
-                  placeholder="your@email.com"
+                  placeholder="Enter email or mobile number"
                 />
-                {errors.email && (
+
+                {errors.identifier && (
                   <p className="text-red-500 text-sm mt-1">
-                    {errors.email.message}
+                    {errors.identifier.message}
                   </p>
                 )}
               </div>
@@ -100,12 +106,14 @@ export default function Login() {
                 <label className="text-sm text-gray-700 mb-2 block">
                   Password
                 </label>
+
                 <input
                   type="password"
                   {...register("password")}
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-400"
                   placeholder="Enter your password"
                 />
+
                 {errors.password && (
                   <p className="text-red-500 text-sm mt-1">
                     {errors.password.message}
@@ -120,9 +128,9 @@ export default function Login() {
                   Remember me
                 </label>
 
-                <span className="text-orange-500 cursor-pointer">
-                  Forgot password?
-                </span>
+                <Link to="/forgot-password" className="text-orange-500 cursor-pointer">
+  Forgot password?
+</Link>
               </div>
 
               {/* Button */}
@@ -133,6 +141,7 @@ export default function Login() {
               >
                 {isSubmitting ? "Signing in..." : "Sign In"}
               </button>
+
             </form>
 
             {/* Footer */}

@@ -10,6 +10,13 @@ const registerSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
   email: z.string().email("Invalid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
+  role: z.string().min(1, "Role is required"),
+  gender: z.string().min(1, "Gender is required"),
+  mobileNumber: z
+    .string()
+    .min(10, "Mobile must be 10 digits")
+    .max(10, "Mobile must be 10 digits"),
+  address: z.string().min(3, "Address required"),
   terms: z.boolean().refine((val) => val === true, {
     message: "Accept Terms & Conditions",
   }),
@@ -24,6 +31,9 @@ export default function Register() {
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(registerSchema),
+    defaultValues: {
+      role: "CUSTOMER", // ✅ auto-set (no UI change)
+    },
   });
 
   const onSubmit = async (data) => {
@@ -32,14 +42,18 @@ export default function Register() {
         name: data.name,
         email: data.email,
         password: data.password,
+        role: data.role,
+        gender: data.gender,
+        mobileNumber: data.mobileNumber,
+        address: data.address,
       };
+
       console.log(payload);
 
       await registerAPI(payload);
 
       alert("Registration successful ✅");
       navigate("/signin");
-
     } catch (err) {
       alert("Registration failed ❌");
     }
@@ -47,18 +61,14 @@ export default function Register() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-white to-amber-50 p-4">
-      
       <div className="w-full max-w-md">
-        
         <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
 
           {/* 🔶 Header */}
           <div className="bg-gradient-to-r from-orange-500 to-amber-500 p-8 text-white text-center">
-            
             <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
               <Soup size={28} />
             </div>
-
             <h1 className="text-3xl font-bold mb-2">
               Join Our Community
             </h1>
@@ -69,7 +79,6 @@ export default function Register() {
 
           {/* 🔳 Form */}
           <div className="p-8">
-            
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
 
               {/* Name */}
@@ -82,11 +91,7 @@ export default function Register() {
                   className="w-full px-4 py-3 bg-gray-50 border rounded-lg focus:ring-2 focus:ring-orange-400"
                   placeholder="John Doe"
                 />
-                {errors.name && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {errors.name.message}
-                  </p>
-                )}
+                {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>}
               </div>
 
               {/* Email */}
@@ -99,11 +104,7 @@ export default function Register() {
                   className="w-full px-4 py-3 bg-gray-50 border rounded-lg focus:ring-2 focus:ring-orange-400"
                   placeholder="your@email.com"
                 />
-                {errors.email && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {errors.email.message}
-                  </p>
-                )}
+                {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>}
               </div>
 
               {/* Password */}
@@ -117,15 +118,53 @@ export default function Register() {
                   className="w-full px-4 py-3 bg-gray-50 border rounded-lg focus:ring-2 focus:ring-orange-400"
                   placeholder="Create password"
                 />
-                {errors.password && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {errors.password.message}
-                  </p>
-                )}
+                {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>}
               </div>
 
-  
-             
+              {/* Gender */}
+              <div>
+                <label className="text-sm text-gray-700 mb-2 block">
+                  Gender
+                </label>
+                <select
+                  {...register("gender")}
+                  className="w-full px-4 py-3 bg-gray-50 border rounded-lg focus:ring-2 focus:ring-orange-400"
+                >
+                  <option value="">Select Gender</option>
+                  <option value="MALE">Male</option>
+                  <option value="FEMALE">Female</option>
+                </select>
+                {errors.gender && <p className="text-red-500 text-sm mt-1">{errors.gender.message}</p>}
+              </div>
+
+              {/* Mobile */}
+              <div>
+                <label className="text-sm text-gray-700 mb-2 block">
+                  Mobile Number
+                </label>
+                <input
+                  {...register("mobileNumber")}
+                  className="w-full px-4 py-3 bg-gray-50 border rounded-lg focus:ring-2 focus:ring-orange-400"
+                  placeholder="8074033364"
+                />
+                {errors.mobileNumber && <p className="text-red-500 text-sm mt-1">{errors.mobileNumber.message}</p>}
+              </div>
+
+              {/* Address */}
+              <div>
+                <label className="text-sm text-gray-700 mb-2 block">
+                  Address
+                </label>
+                <textarea
+                  {...register("address")}
+                  className="w-full px-4 py-3 bg-gray-50 border rounded-lg focus:ring-2 focus:ring-orange-400"
+                  placeholder="Enter your address"
+                />
+                {errors.address && <p className="text-red-500 text-sm mt-1">{errors.address.message}</p>}
+              </div>
+
+              {/* Hidden Role (no UI change) */}
+              <input type="hidden" {...register("role")} />
 
               {/* Terms */}
               <div className="flex items-start">
@@ -134,11 +173,7 @@ export default function Register() {
                   I agree to Terms & Privacy Policy
                 </label>
               </div>
-              {errors.terms && (
-                <p className="text-red-500 text-sm">
-                  {errors.terms.message}
-                </p>
-              )}
+              {errors.terms && <p className="text-red-500 text-sm">{errors.terms.message}</p>}
 
               {/* Button */}
               <button
