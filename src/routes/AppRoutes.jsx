@@ -15,6 +15,8 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ForgotPassword from "../pages/Auth/ForgotPassword";
 import ResetPassword from "../pages/Auth/ResetPassword";
+import CreateCategory from "../pages/Admin/Addcategorie";
+import CategoryPage from "../pages/Menu/CategoryPage";
 
 export default function AppRoutes() {
   return (
@@ -32,6 +34,7 @@ export default function AppRoutes() {
         <Route path="/signup" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/category/:categoryId" element={<CategoryPage/>}/>
 
         {/* Admin */}
         <Route
@@ -51,6 +54,10 @@ export default function AppRoutes() {
             </AdminRoute>
           }
         />
+
+        <Route path="/admin/add-Category" element={<AdminRoute>
+              <CreateCategory />
+            </AdminRoute>} />
 
         <Route
           path="/admin/add-item"

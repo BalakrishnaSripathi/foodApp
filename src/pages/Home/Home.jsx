@@ -12,7 +12,7 @@ export default function Home() {
     <>
       <Hero />
       <FoodSlider/>
-      {/* <Categories /> */}
+      {/* <Categories />   */}
       <PopularFoods />
       <Offers />
       <Testimonials />

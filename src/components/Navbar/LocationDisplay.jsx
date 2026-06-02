@@ -10,7 +10,7 @@ export default function LocationDisplay() {
     <div className="hidden md:flex flex-col text-sm cursor-pointer">
 
       {/* Top Line */}
-      <div className="flex items-center gap-1 font-semibold">
+      <div className="flex items-center gap-1 font-semibold text-white">
         <MapPin size={16} />
         {city} ▼
       </div>

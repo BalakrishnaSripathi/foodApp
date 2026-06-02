@@ -8,6 +8,14 @@ export default function AdminDashboard() {
       <h1 className="text-2xl font-bold mb-6">Admin Dashboard</h1>
 
       <div className="grid md:grid-cols-3 gap-6">
+
+         <div
+          onClick={() => navigate("/admin/add-Category")}
+          className="card p-6 cursor-pointer hover:scale-105 transition"
+        >
+          <h2 className="text-lg font-semibold">➕ Add Category</h2>
+          <p className="text-sm text-gray-500">Create new food item Category</p>
+        </div>
         
         <div
           onClick={() => navigate("/admin/add-item")}

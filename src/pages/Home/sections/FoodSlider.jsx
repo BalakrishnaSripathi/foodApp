@@ -1,130 +1,165 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { getAllItems } from "../../../services/itemService";
-import * as food from "../../../assets/food-images";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
+import { Swiper, SwiperSlide } from "swiper/react";
+
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/free-mode";
+import "swiper/css/grid";
+
+import { Navigation, Grid, Mousewheel } from "swiper/modules";
 
 const FoodSlider = () => {
-  const [items, setItems] = useState([]);
-  const [restaurants, setRestaurants] = useState([]);
-  const [selectedMenu, setSelectedMenu] = useState(null);
-
-  const scrollRef = useRef(null);
+  const [categories, setCategories] = useState([]);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const data = await getAllItems();
-        setItems(data);
-      } catch (error) {
-        console.error("Error fetching food items:", error);
-      }
-    };
-    fetchData();
+    fetchCategories();
   }, []);
 
-  // ✅ fetch restaurants by menu id
-  const handleItemClick = async (menuId) => {
+  const fetchCategories = async () => {
     try {
-      setSelectedMenu(menuId);
-
-      const res = await axios.get(
-        `http://localhost:8081/api/restaurants/by-menu/${menuId}`
+      const { data } = await axios.get(
+        "http://localhost:8081/api/categories"
       );
-
-      setRestaurants(res.data);
+      setCategories(data);
     } catch (error) {
-      console.error("Error fetching restaurants:", error);
+      console.error(error);
     }
   };
 
-  const scroll = (direction) => {
-    if (scrollRef.current) {
-      const { scrollLeft, clientWidth } = scrollRef.current;
-
-      const scrollTo =
-        direction === "left"
-          ? scrollLeft - clientWidth
-          : scrollLeft + clientWidth;
-
-      scrollRef.current.scrollTo({ left: scrollTo, behavior: "smooth" });
-    }
+  const handleCategoryClick = (category) => {
+    navigate(`/category/${category.categoryId}`, {
+      state: {
+        categoryName: category.categoryName,
+      },
+    });
   };
 
   return (
-    <section className="max-w-[1200px] mx-auto px-4 py-8">
+    // ✅ Added the target identifier id="menu-section" here
+    <section id="menu-section" className="py-24 bg-[#FAFAF8] relative overflow-hidden border-t border-black/[0.04]">
+      {/* Background Glow */}
+      <div className="absolute top-0 left-0 w-[400px] h-[400px] bg-[#FFC857]/20 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-[350px] h-[350px] bg-[#FF6B35]/10 blur-[120px] rounded-full pointer-events-none" />
 
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl font-extrabold text-[#02060c]">
-          Order our best food options
-        </h2>
-
-        <div className="flex gap-3">
-          <button
-            onClick={() => scroll("left")}
-            className="w-9 h-9 bg-gray-200 rounded-full"
-          >
-            ←
-          </button>
-          <button
-            onClick={() => scroll("right")}
-            className="w-9 h-9 bg-gray-200 rounded-full"
-          >
-            →
-          </button>
-        </div>
-      </div>
-
-      {/* Food Slider */}
-      <div
-        ref={scrollRef}
-        className="grid grid-flow-col grid-rows-2 gap-x-8 gap-y-4 overflow-x-auto scroll-smooth no-scrollbar"
-      >
-        {items.map((item) => (
-          <div
-            key={item.id}
-            onClick={() => handleItemClick(item.id)}
-            className={`w-[144px] cursor-pointer transition-transform hover:scale-105 ${
-              selectedMenu === item.id ? "opacity-100" : "opacity-80"
-            }`}
-          >
-            <div className="w-full aspect-square flex items-center justify-center">
-              <img
-                src={food[item.name] || food["DefaultImage"]}
-                alt={item.name}
-                className="w-full h-full object-contain"
-              />
-            </div>
-
-            <p className="mt-1 text-center text-[18px] font-medium text-[#02060ccc]">
-              {item.name}
+      <div className="max-w-7xl mx-auto px-6 relative z-10">
+        {/* Header */}
+        <div className="flex justify-between items-center mb-14">
+          <div>
+            <p className="text-[#FF6B35] uppercase tracking-[4px] text-sm font-semibold">
+              Categories
             </p>
+
+            <h2 className="text-4xl md:text-5xl font-bold text-[#1A1A1A] mt-2 tracking-tight">
+              Order Your Favourite Food
+            </h2>
           </div>
-        ))}
-      </div>
 
-      {/* ✅ RESTAURANT LIST */}
-      {restaurants.length > 0 && (
-        <div className="mt-10">
-          <h3 className="text-xl font-bold mb-4">
-            Restaurants Available
-          </h3>
+          {/* Navigation */}
+          <div className="hidden md:flex gap-3">
+            <button
+              className="
+                food-prev
+                w-12 h-12
+                rounded-full
+                bg-white
+                border border-black/[0.08]
+                text-[#1A1A1A]
+                flex items-center justify-center
+                hover:border-[#FF6B35] hover:text-[#FF6B35]
+                disabled:opacity-30 disabled:hover:text-[#1A1A1A] disabled:hover:border-black/[0.08]
+                transition-all duration-300
+                shadow-sm
+              "
+            >
+              <ChevronLeft size={20} />
+            </button>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {restaurants.map((r) => (
-              <div
-                key={r.id}
-                className="p-4 border rounded-lg shadow-sm hover:shadow-md transition"
-              >
-                <h4 className="font-semibold text-lg">{r.name}</h4>
-                <p className="text-sm text-gray-500">{r.address}</p>
-              </div>
-            ))}
+            <button
+              className="
+                food-next
+                w-12 h-12
+                rounded-full
+                bg-white
+                border border-black/[0.08]
+                text-[#1A1A1A]
+                flex items-center justify-center
+                hover:border-[#FF6B35] hover:text-[#FF6B35]
+                disabled:opacity-30 disabled:hover:text-[#1A1A1A] disabled:hover:border-black/[0.08]
+                transition-all duration-300
+                shadow-sm
+              "
+            >
+              <ChevronRight size={20} />
+            </button>
           </div>
         </div>
-      )}
 
-      <hr className="mt-12 border-gray-100" />
+        {/* Category Carousel */}
+        <div className="category-swiper-wrapper">
+          <Swiper
+            modules={[Navigation, Grid, Mousewheel]}
+            navigation={{
+              prevEl: ".food-prev",
+              nextEl: ".food-next",
+            }}
+            mousewheel={{
+              forceToAxis: true,
+            }}
+            grid={{
+              rows: 2,
+              fill: "row",
+            }}
+            spaceBetween={30}
+            slidesPerView={6}
+            slidesPerGroup={6}
+            breakpoints={{
+              320: {
+                slidesPerView: 2,
+                slidesPerGroup: 2,
+              },
+              640: {
+                slidesPerView: 3,
+                slidesPerGroup: 3,
+              },
+              768: {
+                slidesPerView: 4,
+                slidesPerGroup: 4,
+              },
+              1024: {
+                slidesPerView: 6,
+                slidesPerGroup: 6,
+              },
+            }}
+            className="!pb-4"
+          >
+            {categories.map((category) => (
+              <SwiperSlide key={category.categoryId} className="!mt-4">
+                <div
+                  onClick={() => handleCategoryClick(category)}
+                  className="group cursor-pointer flex flex-col items-center"
+                >
+                  <div className="w-28 h-28 rounded-full overflow-hidden relative border border-black/[0.06] shadow-[0_8px_25px_rgba(0,0,0,0.03)] group-hover:border-[#FF6B35]/40 transition-all duration-300 group-hover:shadow-[0_12px_30px_rgba(255,107,53,0.15)]">
+                    <img
+                      src={category.categoryImageUrl}
+                      alt={category.categoryName}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                  </div>
+
+                  <h3 className="mt-4 text-center text-gray-600 group-hover:text-[#FF6B35] font-semibold tracking-wide text-sm transition-colors duration-300">
+                    {category.categoryName}
+                  </h3>
+                </div>
+              </SwiperSlide>
+            ))}
+          </Swiper>
+        </div>
+      </div>
     </section>
   );
 };
